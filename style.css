@@ -471,9 +471,9 @@ dialog::backdrop{background:#1f1e1ba6}
 /* logo: a oliveira da capa em fio fino, ao lado do nome */
 .brand{display:flex;align-items:center;gap:9px;padding-left:14px}
 .brand img{height:30px;width:auto}
-.entrada h1{display:flex;align-items:center;justify-content:center;gap:14px}
-.entrada h1 img{height:1.35em;width:auto}
-.entrar{display:inline-block;padding:13px 34px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;font-size:14px;transition:transform .2s,box-shadow .2s}
-.entrar:hover,.entrar:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px #1f1e1b33}
+/* botão da capa: contorno fino e um pequeno sol, que se abre em laranja no toque */
+.entrar{--sol:#ea8042;display:inline-flex;align-items:center;gap:11px;padding:12px 30px 12px 24px;border:1px solid var(--ink);border-radius:99px;font-weight:500;font-size:14px;transition:background .25s,border-color .25s}
+.entrar::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sol);transition:transform .25s}
+.entrar:hover,.entrar:focus-visible,.entrar:active{border-color:var(--sol);background:#ea80421f}
+.entrar:hover::before,.entrar:focus-visible::before,.entrar:active::before{transform:scale(1.25)}
 @media (max-width:860px){.brand{padding:5px 14px 5px 10px;gap:8px}.brand img{height:27px}}
-@media (max-width:640px){.entrada h1{gap:10px}}
