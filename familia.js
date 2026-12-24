@@ -1,4 +1,4 @@
-const FAMILIAS = {"pai":{"de":"carlos","nome":"Família de Carlos","sobrenomes":"Oliveira · Brandão · Sartori · Leonardi","avos":["rui","mantonieta"],"ramos":[["paulo",-274,["francisco"]],["carlos",0,["rafael","paula"]],["raquel",312,["bruno","beatriz"]],["analuisa",482,[]]]}};
+const FAMILIAS = {"pai":{"de":"carlos","nome":"Família de Carlos","sobrenomes":"Oliveira · Brandão · Sartori · Leonardi","avos":["rui","mantonieta"],"ramos":[["raquel",-312,["bruno","beatriz"]],["carlos",0,["rafael","paula"]],["paulo",274,["francisco"]],["analuisa",482,[]]]}};
 /* quem pertence a uma família: os filhos (Rafael e Paula), o pai ou a mãe e todos os antepassados */
 function parentesDe(f) { return (FAMILIAS[f].ramos || []).flatMap(([id, , filhos_]) => [id, ...filhos_]); }
 function daFamilia(f) {

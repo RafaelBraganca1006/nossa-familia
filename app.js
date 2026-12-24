@@ -432,7 +432,7 @@ function abrir(id) {
   $('#panel').innerHTML = `<button class="x" aria-label="Fechar">×</button>
     <div class="head">${avatar(id)}<div>${quem ? `<div class="sub">${quem}</div>` : ''}<h2>${p.n}</h2><div class="sub">${[rel && rel + ' de Rafael e Paula', anos(p)].filter(Boolean).join(' · ')}</div></div></div>
     <div class="acoes"><button class="act" data-centro="${id}">Ver árvore a partir daqui</button><button class="act claro" data-nomapa="${id}">Ver no mapa</button></div>
-    <dl>${p.b || p.bp ? `<dt>Nascimento</dt><dd>${onde(p.b, p.bp)}</dd>` : ''}${p.d || p.dp ? `<dt>Morte</dt><dd>${onde(p.d, p.dp)}</dd>` : ''}
+    <dl>${p.aniv ? `<dt>Aniversário</dt><dd>${p.aniv}</dd>` : ''}${p.b || p.bp ? `<dt>Nascimento</dt><dd>${onde(p.b, p.bp)}</dd>` : ''}${p.d || p.dp ? `<dt>Morte</dt><dd>${onde(p.d, p.dp)}</dd>` : ''}
     <dt>Fonte</dt><dd>${fontes[p.src]}${p.fs ? ` · <a href="https://ancestors.familysearch.org/pt/${p.fs}" target="_blank" rel="noopener"><u>FamilySearch</u></a>` : ''}</dd></dl>
     ${p.nota && !RELATOS[id] ? `<p class="nota">${p.nota}</p>` : ''}${p.aviso ? `<p class="aviso">${p.aviso}</p>` : ''}
     ${historia(id)}
