@@ -58,6 +58,8 @@ const AV = 34, CASAL = 156, FOLGA = 34, ALT = 228;
 const mundo = $('#mundo'), stage = $('#stage'), tip = $('#tip'), tree = $('#tree');
 const quebrar = (s, n) => s.split(' ').reduce((l, w) => { const u = l.at(-1); if (u && (u + ' ' + w).length <= n) l[l.length - 1] = u + ' ' + w; else l.push(w); return l; }, []);
 let posicoes = {}, rodape = {};
+let desenhados = []; /* cada cartão e cada fio, com o retângulo que ocupa */
+const guardar = (e, x0, y0, x1, y1) => desenhados.push({ e, x0, y0, x1, y1 });
 
 /* quando primos se casam, o mesmo antepassado chega por dois caminhos: ele é desenhado uma vez só */
 let vistos = new Set();
@@ -80,7 +82,8 @@ let cortes = null;
 function sobe(filho, id) {
   if (!cortes) {
     const trilha = new Set();
-    for (const alvo of ALVOS_RUI) {
+    /* quem tem história para ler também entra, com o caminho até ele */
+    for (const alvo of [...ALVOS_RUI, ...Object.keys(HISTORIAS), ...Object.keys(RELATOS)]) {
       const fila = [['rui']], visto = new Set();
       while (fila.length) {
         const c = fila.shift(), k = c.at(-1);
@@ -136,6 +139,7 @@ const DESTAQUES = new Set(['LD7B-Z88', 'KC23-JXL', 'LCZ9-PWP', 'LBYC-C84', 'LZ1L
 function cartao(id, x, y) {
   const p = P[id], g = el('g', { class: 'w', 'data-id': id, tabindex: 0, role: 'button', 'aria-label': p.n, transform: `translate(${x} ${y})` }, mundo);
   posicoes[id] ||= [x, y];
+  guardar(g, x - 73, y - 44, x + 73, y + 120);
   el('rect', { class: 'area', x: -73, y: -44, width: 146, height: 160, rx: 16 }, g);
   const destaque = DESTAQUES.has(id) || id in HISTORIAS || id in RELATOS;
   if (destaque) { g.classList.add('destaque'); el('circle', { class: 'halo', r: AV + 9 }, g); }
@@ -159,13 +163,13 @@ function cartao(id, x, y) {
 }
 
 let fios = null;
-const fio = d => el('path', { d, class: 'galho' }, fios);
+const fio = (d, x1, y1, x2, y2) => guardar(el('path', { d, class: 'galho' }, fios), Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2));
 /* desce, vira com canto arredondado, anda, vira de novo e chega */
 function descer(x1, y1, x2, y2, meio) {
   const d = x2 - x1;
-  if (Math.abs(d) < 1) return fio(`M${x1} ${y1}V${y2}`);
+  if (Math.abs(d) < 1) return fio(`M${x1} ${y1}V${y2}`, x1, y1, x2, y2);
   const s = Math.sign(d), r = Math.min(18, Math.abs(d) / 2);
-  fio(`M${x1} ${y1}V${meio - r}Q${x1} ${meio} ${x1 + s * r} ${meio}H${x2 - s * r}Q${x2} ${meio} ${x2} ${meio + r}V${y2}`);
+  fio(`M${x1} ${y1}V${meio - r}Q${x1} ${meio} ${x1 + s * r} ${meio}H${x2 - s * r}Q${x2} ${meio} ${x2} ${meio + r}V${y2}`, x1, y1, x2, y2);
 }
 /* linhas que andariam uma por cima da outra ganham alturas diferentes, sem se cruzar.
    Devolve quantas alturas o andar precisou */
@@ -193,6 +197,7 @@ function separar(ligas) {
 function atalho(ids, x, y) {
   const nomes = ids.map(i => primeiro(i)).join(' e ');
   const g = el('g', { class: 'w ja', 'data-id': ids[0], tabindex: 0, role: 'button', 'aria-label': `${ids.map(i => P[i].n).join(' e ')}: já aparece na árvore`, transform: `translate(${x} ${y})` }, mundo);
+  guardar(g, x - 73, y - 30, x + 73, y + 70);
   el('rect', { class: 'area', x: -73, y: -30, width: 146, height: 100, rx: 16 }, g);
   el('circle', { class: 'aro', r: 18, stroke: traco(ids[0]) }, g);
   el('text', { y: 5, class: 'seta' }, g).textContent = '↗';
@@ -220,7 +225,7 @@ function numeros() {
 /* desenha um andar (geração) por vez, de baixo para cima: cada casal fica em cima do filho e só se
    afasta o quanto os vizinhos do mesmo andar pedem, então os ramos altos não empurram os de baixo */
 function desenhar() {
-  mundo.textContent = ''; posicoes = {};
+  mundo.textContent = ''; posicoes = {}; desenhados = [];
   fios = el('g', {}, mundo);
   vistos = new Set();
   /* ao partir de alguém que ficou fora da essencial, mostra tudo daquele ponto */
@@ -267,7 +272,7 @@ function desenhar() {
         });
         if (u.ids.length === 2) {
           const [a, b] = u.ids;
-          fio(`M${u.x - CASAL / 2 + AV + 9} ${y}H${u.x + CASAL / 2 - AV - 9}`);
+          fio(`M${u.x - CASAL / 2 + AV + 9} ${y}H${u.x + CASAL / 2 - AV - 9}`, u.x - CASAL / 2, y, u.x + CASAL / 2, y);
           el('text', { x: u.x, y: y + 5, class: 'coracao' }, mundo).textContent = '♥';
           const m = casou(a, b);
           if (m) el('text', { x: u.x, y: y - 13, class: 'casou' }, mundo).textContent = `m. ${m}`;
@@ -286,10 +291,29 @@ function desenhar() {
 const aplicar = () => {
   mundo.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
   $('#zoom').textContent = Math.max(1, Math.round(view.k * 100)) + '%';
+  recortar();
 };
+/* só o que está na tela (com uma folga em volta) é desenhado, e de longe cada pessoa vira um ponto:
+   assim a árvore completa, com mais de dois mil cartões, continua leve */
+function recortar() {
+  const W = stage.clientWidth, H = stage.clientHeight, { x, y, k } = view;
+  if (!W) return;
+  const longe = completa && k < .28; /* a principal fica sempre com fotos e nomes */
+  tree.classList.toggle('longe', longe);
+  /* quanto mais longe, maior o ponto, para continuar aparecendo */
+  if (longe) tree.style.setProperty('--ponto', `${Math.round(Math.min(76, Math.max(34, 1.8 / k)))}px`);
+  const o = (-150 - x) / k, l = (W + 150 - x) / k, n = (-150 - y) / k, s = (H + 150 - y) / k;
+  for (const d of desenhados) {
+    const v = d.x1 >= o && d.x0 <= l && d.y1 >= n && d.y0 <= s;
+    if (v !== d.v) { d.v = v; d.e.style.display = v ? '' : 'none'; }
+  }
+}
 function enquadrar() {
-  const b = mundo.getBBox(), w = stage.clientWidth, h = stage.clientHeight;
-  if (!w || !b.width) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !desenhados.length) return;
+  /* medido pelos retângulos guardados: o que está fora da tela não entra no getBBox */
+  const b = desenhados.reduce((a, d) => ({ x: Math.min(a.x, d.x0), y: Math.min(a.y, d.y0), x1: Math.max(a.x1, d.x1), y1: Math.max(a.y1, d.y1) }), { x: 0, y: 0, x1: 0, y1: 0 });
+  b.width = b.x1 - b.x; b.height = b.y1 - b.y;
   const k = Math.min((w - 48) / b.width, (h - 200) / b.height, 1);
   /* no celular a árvore completa é larga demais para caber: afasta só até onde ainda se enxerga, centrada em vocês */
   if (w <= 700 && k < .1) view = { k: .1, x: w / 2, y: h * .72 };
@@ -298,7 +322,9 @@ function enquadrar() {
 }
 function irPara(x, y, k = .9, meio = .5) { view = { k, x: stage.clientWidth / 2 - x * k, y: stage.clientHeight * meio - y * k }; aplicar(); }
 /* a vista de chegada: perto o bastante para ler, com a família próxima */
-const inicio = () => irPara(0, 0, .75, .72); /* sempre começa em vocês */
+/* na tela estreita não cabem os quatro filhos: começa em cima de vocês, e não no meio dos avós */
+const meuX = () => stage.clientWidth <= 700 && posicoes.rafael && posicoes.paula ? (posicoes.rafael[0] + posicoes.paula[0]) / 2 : 0;
+const inicio = () => irPara(meuX(), 0, .75, .72); /* sempre começa em vocês */
 /* desliza a tela até (x, y); quando é longe, afasta um pouco no meio do caminho */
 let passo = 0;
 const parar = () => cancelAnimationFrame(passo);
@@ -384,7 +410,7 @@ stage.addEventListener('keydown', e => { const w = e.target.closest('.w'); if (w
 $('#mais').onclick = () => zoom(1.4);
 $('#menos').onclick = () => zoom(1 / 1.4);
 $('#fit').onclick = enquadrar;
-$('#eu').onclick = () => deslizar(0, 0, .75, .72);
+$('#eu').onclick = () => deslizar(meuX(), 0, .75, .72);
 $('#raiz').onclick = () => subirPara('rafael');
 /* no celular o cartão de números fica recolhido, para não cobrir a árvore */
 const abrirNumeros = v => { $('.topo').classList.toggle('aberto', v); $('#vernumeros').setAttribute('aria-expanded', v); };
@@ -392,7 +418,7 @@ $('#vernumeros').onclick = () => abrirNumeros(!$('.topo').classList.contains('ab
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#vernumeros, #numeros')) abrirNumeros(false); });
 document.querySelectorAll('#modoArv button').forEach(b => b.onclick = () => { if (completa !== (b.dataset.completa === '1')) $('#completa').click(); });
 $('#completa').onclick = () => { completa = !completa; raiz = null; fechar(); desenhar(); inicio(); destacarNaArvore('rafael');
-  if (completa && stage.clientWidth <= 700) deslizar(0, 0, .3, .72); /* no celular, afasta para dar para ver que abriu */ };
+  if (completa && stage.clientWidth <= 700) deslizar(meuX(), 0, .3, .72); /* no celular, afasta para dar para ver que abriu */ };
 
 /* ---------- cartão da pessoa ---------- */
 const chip = id => `<button data-p="${id}">${P[id].n}</button>`;

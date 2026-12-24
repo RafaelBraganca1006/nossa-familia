@@ -479,3 +479,8 @@ button.quem img{display:inline-block;width:1.55em;height:1.55em;margin:0 .3em 0 
 #pontos .r{transition:opacity .35s}
 #pontos.voando .r{opacity:0;transition:none}
 @keyframes escolha{from{opacity:0}}
+
+/* árvore vista de longe: só os pontos na cor de cada lado */
+#tree.longe text,#tree.longe image,#tree.longe .halo,#tree.longe .selo,#tree.longe .w:not(.sel) .aro{display:none}
+#tree.longe .fundo{opacity:.9;r:var(--ponto)}
+#tree.longe .galho{opacity:.45}
