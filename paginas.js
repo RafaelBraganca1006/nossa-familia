@@ -93,9 +93,11 @@ document.addEventListener('click', e => { if (!e.target.closest('.menu')) fechar
 /* ---------- visualizador: passa de um documento a outro dentro do grupo de onde foi aberto ---------- */
 let fila = [], posicao = 0;
 function abrirDoc(el) {
-  const grupo = el.closest('#dres, .thumbs, .provas');
-  fila = [...new Set([...(grupo || el.parentElement).querySelectorAll('[data-doc]')].map(x => +x.dataset.doc))];
-  posicao = Math.max(0, fila.indexOf(+el.dataset.doc));
+  const grupo = el.closest('#dres, .thumbs, .provas, .figs');
+  /* na fila, número é documento; o que não é documento entra como a própria imagem */
+  const item = x => x.dataset.doc === undefined ? x : +x.dataset.doc;
+  fila = [...new Set([...(grupo || el.parentElement).querySelectorAll('[data-doc], [data-foto]')].map(item))];
+  posicao = Math.max(0, fila.indexOf(item(el)));
   mostrarDoc(el.dataset.m === undefined ? -1 : +el.dataset.m);
 }
 function passar(n) {
@@ -104,7 +106,8 @@ function passar(n) {
   mostrarDoc(-1);
 }
 function mostrarDoc(marca) {
-  const x = DOCS[fila[posicao]], v = $('#visor'), varios = fila.length > 1;
+  const n = fila[posicao], foto = typeof n !== 'number', v = $('#visor'), varios = fila.length > 1;
+  const x = foto ? { d: { f: n.getAttribute('src').replace(/^docs\//, ''), q: [] }, titulo: n.alt, resumo: '', marcas: [] } : DOCS[n];
   v.innerHTML = `<button class="x" aria-label="Fechar">×</button>
     <div class="palco">${varios ? '<button class="seta" data-passo="-1" aria-label="Anterior">‹</button>' : ''}
       <div class="folha"><img src="docs/${x.d.f}" alt="${x.titulo}">${x.marcas.map((m, k) => `<button class="grifo" data-marca="${k}" style="left:${m.b[0]}%;top:${m.b[1]}%;width:${m.b[2]}%;height:${m.b[3]}%" aria-label="${m.t}"><i>${k + 1}</i></button>`).join('')}</div>
@@ -122,7 +125,7 @@ function mostrarDoc(marca) {
 function ajustar() {
   const f = $('#visor .folha'), img = f?.querySelector('img'), p = f?.parentElement;
   if (!img?.naturalWidth) return;
-  const k = Math.min((p.clientWidth - 112) / img.naturalWidth, (p.clientHeight - 40) / img.naturalHeight, 4);
+  const k = Math.min((p.clientWidth - 112) / img.naturalWidth, (p.clientHeight - 40) / img.naturalHeight, img.src.includes('/web/') ? 2.5 : 4);
   f.style.width = img.naturalWidth * k + 'px'; f.style.height = img.naturalHeight * k + 'px';
 }
 addEventListener('resize', () => { if ($('#visor').open) ajustar(); });
@@ -148,25 +151,47 @@ const eventosMapa = Object.entries(P).flatMap(([id, p]) => ['b', 'd'].map(k => {
 const xy = c => [c[1] * 10, -c[0] * 10];
 const globo = $('#globo'), terra = $('#terra'), pontos = $('#pontos');
 const mv = { x: 0, y: 0, k: 1 };
+let lugarSel = null; /* lugar aberto na lista: a bolinha dele fica destacada */
 let anoMapa = 2026, foco = null, grupos = [], mapaPronto = false, relogio = null;
 $('#paises').setAttribute('d', MUNDO); $('#estados').setAttribute('d', ESTADOS);
 const visiveis = () => eventosMapa.filter(e => noLado(e.id) && (!foco || foco.has(e.id)) && (anoMapa >= 2026 || (e.ano && e.ano <= anoMapa)));
 
+/* as linhas do lugar escolhido se desenham a partir dele, uma logo depois da outra */
+let tracado = { chave: '', inicio: 0, arcos: [] }, quadroRotas = 0;
+function tracar() {
+  cancelAnimationFrame(quadroRotas);
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches, t = performance.now() - tracado.inicio;
+  let falta = false;
+  tracado.arcos.forEach(({ caminho, p0: [x0, y0], c: [cx, cy], p1: [x1, y1] }, i) => {
+    const bruto = parado ? 1 : Math.max(0, Math.min(1, (t - Math.min(i * 40, 400)) / 1100));
+    const p = 1 - (1 - bruto) ** 3, q = 1 - p;
+    if (bruto < 1) falta = true;
+    caminho.setAttribute('d', p ? `M${x0} ${y0}Q${x0 + (cx - x0) * p} ${y0 + (cy - y0) * p} ${q * q * x0 + 2 * q * p * cx + p * p * x1} ${q * q * y0 + 2 * q * p * cy + p * p * y1}` : '');
+  });
+  if (falta) quadroRotas = requestAnimationFrame(tracar);
+}
 function rotas() {
-  const g = $('#rotas'); g.textContent = '';
-  if (!$('#linhas').checked) return;
-  const vis = visiveis(), feitas = new Set();
+  const g = $('#rotas'); g.textContent = ''; tracado.arcos = [];
+  /* só as linhas que saem ou chegam na bolinha escolhida */
+  const sel = lugarSel && grupos.find(g => g.ev.some(e => e.l === lugarSel));
+  if (!sel || !$('#linhas').checked) { tracado.chave = ''; return; }
+  const chave = `${lugarSel}|${anoMapa}`;
+  if (chave !== tracado.chave) { tracado.chave = chave; tracado.inicio = performance.now(); }
+  const vis = visiveis(), feitas = new Set(), daqui = new Set(sel.ev.map(e => String(e.c)));
   const arco = (a, b, id, cls) => {
     const [x1, y1] = xy(a), [x2, y2] = xy(b), d = Math.hypot(x2 - x1, y2 - y1);
-    if (d < 1) return;
+    if (d < 1 || !(daqui.has(String(a)) || daqui.has(String(b)))) return;
     const chave = [x1, y1, x2, y2].map(Math.round).join();
     if (feitas.has(chave)) return;
     feitas.add(chave);
-    el('path', { d: `M${x1} ${y1}Q${(x1 + x2) / 2 - (y2 - y1) * .18} ${(y1 + y2) / 2 + (x2 - x1) * .18} ${x2} ${y2}`, stroke: traco(id), class: cls }, g);
+    const c = [(x1 + x2) / 2 - (y2 - y1) * .18, (y1 + y2) / 2 + (x2 - x1) * .18];
+    const sai = daqui.has(String(a)); /* o traço começa sempre na bolinha escolhida */
+    tracado.arcos.push({ caminho: el('path', { stroke: traco(id), class: cls }, g), p0: sai ? [x1, y1] : [x2, y2], c, p1: sai ? [x2, y2] : [x1, y1] });
   };
   const nasc = new Map(vis.filter(e => e.k === 'b').map(e => [e.id, e]));
   vis.filter(e => e.k === 'd' && nasc.has(e.id)).forEach(e => arco(nasc.get(e.id).c, e.c, e.id, ''));
   nasc.forEach((e, id) => [P[id].p, P[id].m].forEach(x => x && nasc.has(x) && arco(nasc.get(x).c, e.c, x, 'f')));
+  tracar();
 }
 function marcadores() {
   pontos.textContent = ''; grupos = [];
@@ -177,20 +202,26 @@ function marcadores() {
     g.ev.push(e); if (e.l) g.nomes[e.l] = (g.nomes[e.l] || 0) + 1;
   }
   const W = globo.clientWidth, H = globo.clientHeight, ocupados = [];
-  grupos.sort((a, b) => b.ev.length - a.ev.length).forEach((g, i) => {
+  const escolhido = g => !!lugarSel && g.ev.some(e => e.l === lugarSel);
+  let acima = null;
+  grupos.sort((a, b) => escolhido(b) - escolhido(a) || b.ev.length - a.ev.length).forEach((g, i) => {
     g.ids = [...new Set(g.ev.map(e => e.id))];
     g.nome = Object.entries(g.nomes).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Sem nome';
     if (g.sx < -40 || g.sy < -40 || g.sx > W + 40 || g.sy > H + 40) return;
     const r = Math.min(22, 8 + Math.sqrt(g.ids.length) * 2.6), m = el('g', { transform: `translate(${g.sx} ${g.sy})`, 'data-ponto': i, tabindex: 0 }, pontos);
+    g.el = m; g.wx = (g.sx - mv.x) / mv.k; g.wy = (g.sy - mv.y) / mv.k;
     const cores = g.ids.map(traco), cor = cores.sort((a, b) => cores.filter(c => c === b).length - cores.filter(c => c === a).length)[0];
-    el('circle', { r, fill: cor }, m);
+    if (escolhido(g) && !acima) { acima = m; m.classList.add('sel'); el('circle', { class: 'halo', r: r + 8 }, m); g.nome = lugarSel; }
+    el('circle', { class: 'bola', r: r + (m === acima ? 2 : 0), fill: cor }, m);
     el('text', { class: 'n', y: 4 }, m).textContent = g.ids.length;
     const larg = g.nome.length * 7;
     if (!ocupados.some(([x, y, w]) => Math.abs(y - g.sy) < 14 && g.sx + r + 4 < x + w && g.sx + r + 4 + larg > x)) {
       ocupados.push([g.sx + r + 4, g.sy, larg]);
-      el('text', { class: 'r', x: r + 4, y: 4 }, m).textContent = g.nome;
+      el('text', { class: 'r', x: r + (m === acima ? 11 : 4), y: 4 }, m).textContent = g.nome;
     }
   });
+  if (acima) pontos.append(acima); /* por cima das outras */
+  rotas();
 }
 function pintarMapa(recalcular = true) {
   terra.setAttribute('transform', `translate(${mv.x} ${mv.y}) scale(${mv.k})`);
@@ -198,16 +229,67 @@ function pintarMapa(recalcular = true) {
 }
 let quadro = 0;
 const agendar = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; pintarMapa(); }); };
+let vooMapa = 0;
+/* curva de van Wijk e Nuij: afasta e aproxima na medida da distância, num movimento só */
+function trajeto([x0, y0, w0], [x1, y1, w1]) {
+  const r = Math.SQRT2, dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
+  if (d < 1) return { S: Math.abs(Math.log(w1 / w0)) / r, em: s => [x0 + dx * s, y0 + dy * s, w0 * (w1 / w0) ** s] };
+  const b = (w, sinal) => (w1 * w1 - w0 * w0 + sinal * r ** 4 * d * d) / (2 * w * r * r * d);
+  const r0 = Math.asinh(-b(w0, 1)), S = (Math.asinh(-b(w1, -1)) - r0) / r;
+  return { S, em: s => {
+    const v = r * s * S + r0, u = w0 / (r * r * d) * (Math.cosh(r0) * Math.tanh(v) - Math.sinh(r0));
+    return [x0 + dx * u, y0 + dy * u, w0 * Math.cosh(r0) / Math.cosh(v)];
+  } };
+}
+/* fim do voo (ou interrupção): voltam as linhas e os nomes */
+const pousar = () => { pontos.classList.remove('voando'); };
+const pararMapa = () => { cancelAnimationFrame(vooMapa); pousar(); };
+/* voa até a vista (x, y, k), sem saltar mesmo que o desenho demore */
+function voarMapa(x, y, k) {
+  pararMapa();
+  const W = globo.clientWidth, H = globo.clientHeight, cx = W / 2, cy = H / 2;
+  const { S, em } = trajeto([(cx - mv.x) / mv.k, (cy - mv.y) / mv.k, W / mv.k], [(cx - x) / k, (cy - y) / k, W / k]);
+  const tempo = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(2200, Math.max(1200, S * 800));
+  /* as bolinhas da vista de chegada são montadas antes de sair: no caminho elas só se afastam, e nada é refeito no fim */
+  cancelAnimationFrame(quadro); quadro = 0;
+  const de = { ...mv };
+  Object.assign(mv, { x, y, k }); marcadores(); Object.assign(mv, de);
+  const levar = () => { for (const g of grupos) g.el?.setAttribute('transform', `translate(${g.wx * mv.k + mv.x} ${g.wy * mv.k + mv.y})`); };
+  levar();
+  pontos.classList.add('voando');
+  let t = 0, antes;
+  const passo_ = agora => {
+    t = tempo ? Math.min(1, t + Math.min(34, agora - (antes ?? agora)) / tempo) : 1;
+    antes = agora;
+    const [px, py, lw] = em(t * t * t * (t * (t * 6 - 15) + 10));
+    mv.k = W / lw; mv.x = cx - px * mv.k; mv.y = cy - py * mv.k;
+    pintarMapa(false); levar();
+    if (t < 1) vooMapa = requestAnimationFrame(passo_); else pousar();
+  };
+  vooMapa = requestAnimationFrame(passo_);
+}
+/* um clique basta: aproxima de uma vez o quanto der sem perder ninguém do grupo */
+function irAoGrupo(g) {
+  const W = globo.clientWidth, H = globo.clientHeight, esq = W > 860 ? 300 : 0;
+  const px = g.ev.map(e => xy(e.c)[0]), py = g.ev.map(e => xy(e.c)[1]);
+  const [o, l, n, s] = [Math.min(...px), Math.max(...px), Math.min(...py), Math.max(...py)];
+  /* grupo espalhado (um país, por exemplo) preenche a tela; lugar único chega perto de uma vez */
+  const cabe = Math.min((W - esq - 100) / (l - o || .01), H * (W > 860 ? .66 : .4) / (s - n || .01));
+  const k = Math.max(mv.k, Math.min(40, l - o + (s - n) > 3 ? cabe : Math.max(mv.k * 6, 8)));
+  voarMapa(esq + (W - esq) / 2 - (o + l) / 2 * k, H * (W > 860 ? .48 : .3) - (n + s) / 2 * k, k);
+}
 function zoomMapa(f, x = globo.clientWidth / 2, y = globo.clientHeight / 2) {
+  pararMapa();
   const k = Math.max(.25, Math.min(400, mv.k * f));
   mv.x = x - (x - mv.x) * k / mv.k; mv.y = y - (y - mv.y) * k / mv.k; mv.k = k; agendar();
 }
 /* caixa: [norte, sul, oeste, leste] */
-function verCaixa([n, s, o, l]) {
+function verCaixa([n, s, o, l], direto) {
   const W = globo.clientWidth, H = globo.clientHeight, esq = W > 860 ? 300 : 0;
   const topo = 120, base = W > 860 ? 130 : H * .24 + 130; /* no estreito a lista fica embaixo */
   const k = Math.min((W - esq - 80) / ((l - o) * 10), (H - topo - base) / ((n - s) * 10));
-  mv.k = k; mv.x = esq + (W - esq) / 2 - (o + l) * 5 * k; mv.y = topo + (H - topo - base) / 2 + (n + s) * 5 * k; agendar();
+  const x = esq + (W - esq) / 2 - (o + l) * 5 * k, y = topo + (H - topo - base) / 2 + (n + s) * 5 * k;
+  if (direto) { mv.k = k; mv.x = x; mv.y = y; agendar(); } else voarMapa(x, y, k);
 }
 const caixaDe = ev => {
   const la = ev.map(e => e.c[0]), lo = ev.map(e => e.c[1]);
@@ -217,16 +299,18 @@ const VISTAS = { 'Tudo': null, 'Mundo': [75, -55, -130, 60], 'Brasil': [6, -34, 
 $('#vistas').innerHTML = Object.keys(VISTAS).map(v => `<button data-vista="${v}">${v}</button>`).join('');
 
 function listaLugares() {
+  if (lugarSel) { lugarSel = null; agendar(); }
   const por = {};
   visiveis().forEach(e => e.l && (por[e.l] ||= { ids: new Set(), ev: [] }, por[e.l].ids.add(e.id), por[e.l].ev.push(e)));
   const top = Object.entries(por).sort((a, b) => b[1].ids.size - a[1].ids.size);
   const tot = {};
   visiveis().filter(e => e.k === 'b').forEach(e => { const c = pais(P[e.id].bp) || '·'; tot[c] = (tot[c] || 0) + 1; });
-  $('#lista').innerHTML = `<h2>${foco ? 'Uma linha' : 'Lugares'}</h2><p>${top.length} lugares · ${Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join('  ')}</p>
+  $('#lista').innerHTML = `<h2>${foco ? 'Uma linha' : 'Lugares'}</h2><p>Toque num lugar para ver os deslocamentos.</p><p>${top.length} lugares · ${Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${c} ${n}`).join('  ')}</p>
     ${foco ? '<button class="act claro" data-semfoco="1">Mostrar todos</button>' : ''}
     ${top.map(([nome, v]) => `<button class="lin" data-lugar="${nome}"><span><b>${nome}</b><small>${v.ids.size} ${v.ids.size === 1 ? 'pessoa' : 'pessoas'}</small></span></button>`).join('')}`;
 }
 function historiaDoLugar(titulo, ev) {
+  lugarSel = titulo; agendar();
   const itens = [...ev].sort((a, b) => (a.ano || 9999) - (b.ano || 9999));
   $('#lista').innerHTML = `<button class="act claro" data-voltar="1">← Lugares</button><h2 style="margin-top:12px">${titulo}</h2><p>Em ordem de data. Toque em alguém para ver a história e as ligações.</p>
     ${itens.map(e => { const p = P[e.id], fs_ = filhos(e.id);
@@ -235,16 +319,21 @@ function historiaDoLugar(titulo, ev) {
 function redesenharMapa() { rotas(); pintarMapa(); listaLugares(); $('#anoTxt').textContent = anoMapa >= 2026 ? 'Hoje' : anoMapa; $('#ano').style.setProperty('--p', (anoMapa - 1500) / 526 * 100 + '%'); }
 function abrirMapa() {
   redesenharMapa();
-  if (!mapaPronto) { mapaPronto = true; verCaixa(caixaDe(visiveis())); }
+  if (!mapaPronto) { mapaPronto = true; verCaixa(caixaDe(visiveis()), true); }
 }
-const gm = navegavel(globo, (dx, dy) => { mv.x += dx; mv.y += dy; agendar(); }, zoomMapa);
+/* o tremor da mão num clique não é arrasto: redesenhar aqui trocaria a bolinha debaixo do ponteiro e o clique se perderia */
+let voava = false;
+globo.addEventListener('pointerdown', () => { voava = pontos.classList.contains('voando'); pararMapa(); });
+const gm = navegavel(globo, (dx, dy) => { if (gm.andou <= 8) return; mv.x += dx; mv.y += dy; agendar(); }, zoomMapa);
+/* voo interrompido sem clique nem arrasto: refaz depois que o clique já passou */
+addEventListener('pointerup', () => { if (voava) setTimeout(agendar); voava = false; });
 globo.addEventListener('click', e => {
   const m = e.target.closest('[data-ponto]');
   if (gm.andou > 8) return;
-  if (!m) return fechar();
+  if (!m) { if (lugarSel) listaLugares(); return fechar(); }
   const g = grupos[+m.dataset.ponto];
   historiaDoLugar(g.nome, g.ev);
-  if (Object.keys(g.nomes).length > 1 && mv.k < 40) zoomMapa(2.4, g.sx, g.sy);
+  irAoGrupo(g);
 });
 $('#ano').oninput = e => { anoMapa = +e.target.value; redesenharMapa(); };
 $('#linhas').onchange = rotas;
@@ -266,6 +355,17 @@ function mostrarNoMapa(id) {
 /* ---------- linha do tempo ---------- */
 /* só nascimentos, agrupados pela época: décadas a partir de 1900, séculos antes disso */
 function montarTempo() {
+  const h = HISTORIA[FAMILIA];
+  if (h) {
+    const { item, liga } = pecas();
+    let antes = '';
+    $('#tempo').innerHTML = `<h1>História</h1><p class="lead">De onde a nossa família veio, ano a ano.</p>` + h.map(i => {
+      const titulo = i.a === antes ? '' : `<h2>${antes = i.a}</h2>`;
+      if (i.t) return titulo + item(i);
+      return `${titulo}<div class="marco"><p>${liga(i.m)}</p></div>`;
+    }).join('');
+    return;
+  }
   const epoca = y => y >= 1900 ? `Anos ${y - y % 10}` : `Século ${['XV', 'XVI', 'XVII', 'XVIII', 'XIX'][Math.ceil(y / 100) - 15] || 'XV'}`;
   const quem = id => id === 'rafael' || id === 'paula' ? '' : parentesco(id);
   const ev = Object.entries(P).filter(([id, p]) => noLado(id) && ano(p.b)).map(([id, p]) => [+ano(p.b), id, p])
@@ -289,7 +389,7 @@ $('#q').oninput = listar;
 addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); buscar(); }
   if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { fecharMenus(); fechar(); }
-  if (e.key === 'Enter' && e.target.matches?.('img[data-doc]')) abrirDoc(e.target);
+  if (e.key === 'Enter' && e.target.matches?.('img[data-doc], img[data-foto]')) abrirDoc(e.target);
   if ($('#visor').open && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); passar(e.key === 'ArrowLeft' ? -1 : 1); }
 });
 const pagina = () => ['arvore', 'documentos', 'mapa', 'tempo', 'curiosidades'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'arvore';
@@ -320,7 +420,7 @@ document.addEventListener('click', e => {
     if (pagina() === 'arvore') subirPara(id); else { feito.add('arvore'); location.hash = 'arvore'; setTimeout(() => subirPara(id), 60); }
   } else if (a = um('[data-p]')) { document.querySelectorAll('dialog[open]').forEach(x => x.close()); const id = a.dataset.p; abrir(id);
     if (pagina() === 'arvore') voar(id); }
-  else if (a = um('[data-doc]')) abrirDoc(a);
+  else if (a = um('[data-doc], [data-foto]')) abrirDoc(a);
 });
 
 const feito = new Set();

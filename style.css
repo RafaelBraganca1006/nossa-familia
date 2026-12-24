@@ -355,16 +355,27 @@ dialog::backdrop{background:#1f1e1ba6}
 #numeros .legenda{margin-top:4px}
 #numeros .legenda i{font-style:normal;color:#c99a2e;margin-right:5px}
 
-.minimapa{display:block;width:100%;height:auto;margin:14px 0;border:1px solid var(--line);border-radius:14px;background:#eef1f2}
-.minimapa .terra{fill:#fbfaf7;stroke:#c9c5ba;stroke-width:1;vector-effect:non-scaling-stroke}
-.minimapa .uf{fill:none;stroke:#ddd9ce;stroke-width:.7;vector-effect:non-scaling-stroke}
+.minimapa{display:block;float:right;width:54%;height:auto;margin:-4px -12px 4px 18px}
+@media(max-width:700px){.minimapa{float:none;width:100%;margin:4px 0 8px}}
+.desenho{display:block;float:right;width:54%;height:auto;margin:-8px -8px 4px 18px}
+.minimapa~.desenho{float:none;clear:both;width:100%;margin:8px 0}
+@media(max-width:700px){.desenho{float:none;width:100%;margin:0 0 8px}}
+#tempo article .figs,#curiosidades article .figs{clear:both}
+.foto-grande .figs figure:only-child img{width:100%;max-height:none}
+.figs.faixa-fotos{margin:18px auto}
+.figs.faixa-fotos figure{flex-basis:0}
+.figs.faixa-fotos img{height:auto;object-fit:contain}
+@media(max-width:700px){.figs.faixa-fotos{flex-wrap:wrap}.figs.faixa-fotos figure:first-child:nth-last-child(3){flex-basis:100%}.figs.faixa-fotos img{height:auto}}
+#tempo article .certeza,#curiosidades article .certeza{clear:both}
+.minimapa .terra{fill:#fbfaf7;stroke:#8f8a7d;stroke-width:1;vector-effect:non-scaling-stroke}
+.minimapa .uf{fill:none;stroke:#aaa599;stroke-width:.8;vector-effect:non-scaling-stroke}
 .minimapa .rota{fill:none;stroke:#7385ad;stroke-width:1.6;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .minimapa circle{fill:#c99a2e}
 .minimapa text{fill:#1f1e1b;paint-order:stroke;stroke:#fbfaf7;stroke-width:.25em;stroke-linejoin:round}
 .figs{display:flex;gap:10px;margin:14px 0;align-items:flex-start}
 .figs figure{flex:1;min-width:0;margin:0}
 .figs img{display:block;width:100%;height:260px;object-fit:cover;object-position:center top;border-radius:12px;border:1px solid var(--line);background:#efece3}
-.figs img[data-doc]{cursor:zoom-in}
+.figs img[data-doc],.figs img[data-foto]{cursor:zoom-in}
 .figs figcaption{font-size:11.5px;color:var(--soft);margin-top:6px;line-height:1.4}
 .figs figure:only-child img{width:auto;max-width:100%;height:auto;max-height:420px;object-fit:contain}
 .numerao{display:flex;align-items:baseline;gap:14px;margin:12px 0;flex-wrap:wrap}
@@ -391,21 +402,19 @@ dialog::backdrop{background:#1f1e1ba6}
   #panel h2{padding-right:34px}
 }
 
-#tempo h2{font:400 22px/1.2 var(--serif);margin:34px 0 10px}
+#tempo{max-width:760px}
+#tempo h2{font:400 30px/1.1 var(--serif);margin:44px 0 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#tempo article{padding:20px 0 4px}
+#tempo h3{font:400 21px/1.3 var(--serif);margin-bottom:8px}
+#tempo article p{margin-bottom:8px;line-height:1.6}
+#tempo .certeza{display:block;font-size:11.5px;color:var(--soft);margin-top:8px}
+.marco{padding:14px 0 2px}
+.marco p{line-height:1.6}
 
-.linhagem{margin:16px 0 4px;padding:12px 14px;border-radius:14px;background:#f2f0e9}
-.linhagem h4{font-size:11.5px;font-weight:600;color:var(--soft);margin:0 0 4px}
-.linhagem ul{list-style:none;margin:0;padding:0}
-.linhagem li{padding:8px 0;font-size:12.5px;line-height:1.45}
-.linhagem li+li{border-top:1px solid var(--line)}
-.linhagem li>button{display:inline;padding:0;font-weight:600;text-align:left}
-.linhagem li>button small{display:none}
-.linhagem li>span{display:block;color:var(--soft)}
-.linhagem i{display:flex;flex-wrap:wrap;gap:3px;margin:5px 0 3px}
-.linhagem i b{width:7px;height:7px;border-radius:50%;background:#c99a2e}
-.linhagem summary{cursor:pointer;font-size:11.5px;text-decoration:underline;text-underline-offset:3px}
-.linhagem details p{margin:6px 0 0!important;font-size:12px;color:var(--soft)}
-.linhagem details button{padding:0;font-size:12px;text-align:left}
+button.quem{display:inline;padding:0;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:#c99a2e;text-decoration-thickness:1.5px;text-underline-offset:3px}
+button.quem:hover{background:#f2ead3}
+button.quem{white-space:nowrap}
+button.quem img{display:inline-block;width:1.55em;height:1.55em;margin:0 .3em 0 .1em;border-radius:50%;object-fit:cover;vertical-align:-.42em}
 
 /* capa com a oliveira: a imagem em cima, as duas portas compactas embaixo */
 .entrada{padding:24px 20px 32px}
@@ -463,3 +472,10 @@ dialog::backdrop{background:#1f1e1ba6}
 .brand{height:44px;padding:0 16px;gap:9px;line-height:1}
 .brand span{position:relative;top:1.5px}
 @media (max-width:860px){.brand{height:40px;padding:0 14px;gap:8px}}
+
+/* mapa: a bolinha escolhida cresce um pouco sobre uma sombra suave */
+#pontos .sel .halo{fill:#1f1e1b1a;stroke:none;animation:escolha .6s cubic-bezier(.22,1,.36,1)}
+#pontos .sel .r{font-weight:700}
+#pontos .r{transition:opacity .35s}
+#pontos.voando .r{opacity:0;transition:none}
+@keyframes escolha{from{opacity:0}}
