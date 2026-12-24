@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nossa Família</title>
-<link rel="stylesheet" href="style.css?v=98">
+<link rel="stylesheet" href="style.css?v=100">
 </head>
 <body>
 <a class="pill brand" href="index.html" title="Trocar de família"><span aria-hidden="true">←</span> <span id="marca"></span></a>
@@ -15,8 +15,9 @@
   <div id="stage"><svg id="tree" aria-label="Árvore genealógica"><g id="mundo"></g></svg></div>
   <div id="tip"></div>
   <nav class="pill" id="guia" aria-label="Andar pela árvore"></nav>
-  <div class="topo"><button class="pill modos" id="completa">Árvore completa</button><button class="pill modos" id="vernumeros" aria-expanded="false">Números</button><div class="pill" id="numeros"></div></div>
+  <div class="topo"><div class="pill" id="modoArv" role="group" aria-label="Qual árvore"><button data-completa="0">Principal</button><button data-completa="1">Completa</button></div><button class="pill modos" id="completa">Árvore completa</button><div class="pill" id="numeros"></div></div>
   <div class="pill controls">
+    <button id="vernumeros" aria-label="Números da família" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.01"/></svg></button>
     <button id="raiz" hidden>Árvore inteira</button>
     <button id="eu" aria-label="Ir até mim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span class="rot">Ir até mim</span></button>
     <button id="menos" aria-label="Afastar">−</button><span id="zoom">100%</span><button id="mais" aria-label="Aproximar">+</button>
@@ -44,14 +45,14 @@
 <dialog id="busca"><input id="q" placeholder="Nome ou sobrenome" autocomplete="off"><div id="res"></div></dialog>
 <dialog id="visor"></dialog>
 
-<script src="dados.js?v=98"></script>
-<script src="analise.js?v=98"></script>
-<script src="familia.js?v=98"></script>
-<script src="mapa.js?v=98"></script>
-<script src="provas.js?v=98"></script>
-<script src="historias.js?v=98"></script>
-<script src="app.js?v=98"></script>
-<script src="curiosidades.js?v=98"></script>
-<script src="paginas.js?v=98"></script>
+<script src="dados.js?v=100"></script>
+<script src="analise.js?v=100"></script>
+<script src="familia.js?v=100"></script>
+<script src="mapa.js?v=100"></script>
+<script src="provas.js?v=100"></script>
+<script src="historias.js?v=100"></script>
+<script src="app.js?v=100"></script>
+<script src="curiosidades.js?v=100"></script>
+<script src="paginas.js?v=100"></script>
 </body>
 </html>

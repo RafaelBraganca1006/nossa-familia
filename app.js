@@ -220,7 +220,8 @@ function desenhar() {
   vistos = new Set();
   /* ao partir de alguém que ficou fora da essencial, mostra tudo daquele ponto */
   enxuta = !completa && (!raiz || essenciais('rafael').has(raiz));
-  $('#completa').textContent = completa ? '← Árvore principal' : 'Árvore completa'; $('#completa').classList.toggle('on', completa); $('#completa').setAttribute('aria-label', $('#completa').textContent);
+  $('#completa').textContent = completa ? '← Árvore principal' : 'Árvore completa';
+  document.querySelectorAll('#modoArv button').forEach(b => b.setAttribute('aria-pressed', completa === (b.dataset.completa === '1')));
   const base = raiz || 'rafael';
   const filhos_ = raiz ? [[raiz, 0]] : [['rafael', -CASAL / 2], ['paula', CASAL / 2]];
   for (const [id, x] of filhos_) cartao(id, x, 0);
@@ -268,7 +269,9 @@ function enquadrar() {
   const b = mundo.getBBox(), w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !b.width) return;
   const k = Math.min((w - 48) / b.width, (h - 200) / b.height, 1);
-  view = { k, x: w / 2 - (b.x + b.width / 2) * k, y: h / 2 - (b.y + b.height / 2) * k };
+  /* no celular a árvore completa é larga demais para caber: afasta só até onde ainda se enxerga, centrada em vocês */
+  if (w <= 700 && k < .1) view = { k: .1, x: w / 2, y: h * .72 };
+  else view = { k, x: w / 2 - (b.x + b.width / 2) * k, y: h / 2 - (b.y + b.height / 2) * k };
   aplicar();
 }
 function irPara(x, y, k = .9, meio = .5) { view = { k, x: stage.clientWidth / 2 - x * k, y: stage.clientHeight * meio - y * k }; aplicar(); }
@@ -363,8 +366,12 @@ $('#eu').onclick = () => deslizar(0, 0, .75, .72);
 $('#marca').textContent = FAMILIAS[FAMILIA]?.nome || '';
 $('#raiz').onclick = () => subirPara('rafael');
 /* no celular o cartão de números fica recolhido, para não cobrir a árvore */
-$('#vernumeros').onclick = e => e.currentTarget.setAttribute('aria-expanded', e.currentTarget.parentElement.classList.toggle('aberto'));
-$('#completa').onclick = () => { completa = !completa; raiz = null; fechar(); desenhar(); inicio(); destacarNaArvore('rafael'); };
+const abrirNumeros = v => { $('.topo').classList.toggle('aberto', v); $('#vernumeros').setAttribute('aria-expanded', v); };
+$('#vernumeros').onclick = () => abrirNumeros(!$('.topo').classList.contains('aberto'));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#vernumeros, #numeros')) abrirNumeros(false); });
+document.querySelectorAll('#modoArv button').forEach(b => b.onclick = () => { if (completa !== (b.dataset.completa === '1')) $('#completa').click(); });
+$('#completa').onclick = () => { completa = !completa; raiz = null; fechar(); desenhar(); inicio(); destacarNaArvore('rafael');
+  if (completa && stage.clientWidth <= 700) deslizar(0, 0, .3, .72); /* no celular, afasta para dar para ver que abriu */ };
 
 /* ---------- cartão da pessoa ---------- */
 const chip = id => `<button data-p="${id}">${P[id].n}</button>`;
