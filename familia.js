@@ -1,0 +1,21 @@
+const FAMILIAS = {"pai":{"de":"carlos","nome":"Família de Carlos","sobrenomes":"Oliveira · Brandão · Sartori · Leonardi","avos":["rui","mantonieta"]}};
+/* quem pertence a uma família: os filhos (Rafael e Paula), o pai ou a mãe e todos os antepassados */
+function daFamilia(f) {
+  const set = new Set(), subir = id => { if (id && P[id] && !set.has(id)) { set.add(id); subir(P[id].p); subir(P[id].m); } };
+  subir(FAMILIAS[f].de);
+  return set;
+}
+const FAMILIA = new URLSearchParams(location.search).get('f');
+if (document.body.dataset.entrada === undefined) {
+  if (!FAMILIAS[FAMILIA]) location.replace('index.html');
+  else {
+    const dentro = daFamilia(FAMILIA), fica = new Set([...dentro, 'rafael', 'paula']);
+    const manter = (lista, teste) => lista.splice(0, lista.length, ...lista.filter(teste));
+    manter(D, d => d.q.some(i => dentro.has(i)));
+    manter(H, h => h.q.some(i => dentro.has(i)));
+    manter(ANALISE, a => a.lado === FAMILIA || a.lado === 'ambos');
+    for (const id of Object.keys(P)) if (!fica.has(id)) delete P[id];
+    for (const id of ['rafael', 'paula']) delete P[id][FAMILIA === 'pai' ? 'm' : 'p'];
+    document.title = FAMILIAS[FAMILIA].nome;
+  }
+}

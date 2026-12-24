@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nossa Família</title>
+<link rel="stylesheet" href="style.css?v=98">
+</head>
+<body>
+<a class="pill brand" href="index.html" title="Trocar de família"><span aria-hidden="true">←</span> <span id="marca"></span></a>
+<button class="pill search" id="abrirBusca" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span class="rot">Buscar</span> <kbd>⌘K</kbd></button>
+
+<main id="arvore">
+  <div id="stage"><svg id="tree" aria-label="Árvore genealógica"><g id="mundo"></g></svg></div>
+  <div id="tip"></div>
+  <nav class="pill" id="guia" aria-label="Andar pela árvore"></nav>
+  <div class="topo"><button class="pill modos" id="completa">Árvore completa</button><button class="pill modos" id="vernumeros" aria-expanded="false">Números</button><div class="pill" id="numeros"></div></div>
+  <div class="pill controls">
+    <button id="raiz" hidden>Árvore inteira</button>
+    <button id="eu" aria-label="Ir até mim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span class="rot">Ir até mim</span></button>
+    <button id="menos" aria-label="Afastar">−</button><span id="zoom">100%</span><button id="mais" aria-label="Aproximar">+</button>
+    <button id="fit" aria-label="Ver tudo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="rot">Ver tudo</span></button>
+  </div>
+</main>
+<main id="documentos" class="page"></main>
+<main id="tempo" class="page"></main>
+<main id="curiosidades" class="page"></main>
+<main id="mapa">
+  <svg id="globo" aria-label="Mapa-múndi"><g id="terra"><path id="paises"/><path id="estados"/><g id="rotas"></g></g><g id="pontos"></g></svg>
+  <div class="pill vistas" id="vistas"></div>
+  <aside id="lista"></aside>
+  <div class="pill tempo-mapa">
+    <button id="tocar" aria-label="Tocar a linha do tempo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8.500 6.200v11.600L18 12z"/><path class="pausa" d="M7.500 6h3v12h-3zM13.500 6h3v12h-3z"/></svg></button><input type="range" id="ano" min="1500" max="2026" value="2026"><span id="anoTxt">2026</span>
+    <label title="Mostrar deslocamentos"><input type="checkbox" id="linhas" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.500" cy="18.500" r="2"/><circle cx="18.500" cy="5.500" r="2"/><path d="M5.500 16.500C5.500 9 9.500 5.500 16.500 5.500"/></svg><b>Deslocamentos</b></span></label>
+  </div>
+</main>
+
+<nav class="pill tabs">
+  <a href="#arvore" aria-label="Árvore" title="Árvore"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="19" r="2.2"/><circle cx="18.500" cy="19" r="2.2"/><path d="M12 7.200V12M5.500 16.800V12h13v4.800"/></svg><span class="rot">Árvore</span></a><a href="#documentos" aria-label="Documentos" title="Documentos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><span class="rot">Documentos</span></a><a href="#mapa" aria-label="Mapa" title="Mapa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.500v13.5L9 17.500l6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg><span class="rot">Mapa</span></a><a href="#tempo" aria-label="Linha do tempo" title="Linha do tempo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></svg><span class="rot">Linha do tempo</span></a><a href="#curiosidades" aria-label="Curiosidades" title="Curiosidades"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.600 5.300 5.900.9-4.250 4.100 1 5.800L12 16.900l-5.250 2.700 1-5.800L3.500 9.700l5.900-.9z"/></svg><span class="rot">Curiosidades</span></a>
+</nav>
+
+<aside id="panel" aria-label="Pessoa"></aside>
+<dialog id="busca"><input id="q" placeholder="Nome ou sobrenome" autocomplete="off"><div id="res"></div></dialog>
+<dialog id="visor"></dialog>
+
+<script src="dados.js?v=98"></script>
+<script src="analise.js?v=98"></script>
+<script src="familia.js?v=98"></script>
+<script src="mapa.js?v=98"></script>
+<script src="provas.js?v=98"></script>
+<script src="historias.js?v=98"></script>
+<script src="app.js?v=98"></script>
+<script src="curiosidades.js?v=98"></script>
+<script src="paginas.js?v=98"></script>
+</body>
+</html>
