@@ -447,9 +447,6 @@ function parentes(id) {
 function destacarNaArvore(id) {
   atual = id;
   document.querySelectorAll('#tree .w').forEach(w => w.classList.toggle('sel', w.dataset.id === id && !w.classList.contains('ja')));
-  const r = parentes(id);
-  const b = (rel, rotulo, tecla) => `<button data-ir="${r[rel] || ''}" data-rel="${rel}"${r[rel] ? '' : ' disabled'}><b><kbd>${tecla}</kbd>${rotulo}</b><small>${r[rel] ? primeiro(r[rel]) : '—'}</small></button>`;
-  $('#guia').innerHTML = `${b('pai', 'Pai', '↑')}${b('mae', 'Mãe', '⇧↑')}<button class="eu" data-ficha="${id}" title="Abrir a ficha"><b>${primeiro(id)}</b><small>${anos(P[id]) || 'ver ficha'}</small></button>${b('conj', 'Cônjuge', '→')}${b('filho', 'Filhos', '↓')}`;
 }
 function ir(id) {
   if (!id || !P[id]) return;
@@ -461,12 +458,7 @@ function ir(id) {
   voar(id);
   cartaoDe(id)?.classList.add('sel');
 }
-$('#guia').addEventListener('click', e => {
-  e.stopPropagation();
-  const b = e.target.closest('button');
-  if (!b) return;
-  if (b.dataset.ficha) { abrir(b.dataset.ficha); voar(b.dataset.ficha); } else ir(b.dataset.ir);
-});
+/* setas do teclado: ↑ pai (⇧↑ mãe), ↓ filhos, ← → cônjuge ou irmãos */
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   if (!['', '#arvore'].includes(location.hash) || document.querySelector('dialog[open]') || e.target.matches?.('input,textarea,select')) return;

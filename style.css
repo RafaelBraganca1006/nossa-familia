@@ -26,17 +26,6 @@ kbd{font:11px var(--sans);color:var(--soft);margin-left:8px}
 .controls button,.controls select{padding:7px 11px;border-radius:99px}
 .controls button:hover,.tabs a:hover{background:#efece3}
 #zoom{min-width:40px;text-align:center}
-#guia{bottom:66px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:2px;max-width:calc(100vw - 24px);border-radius:22px;transition:left .25s}
-body:has(#panel.on) #guia{left:calc((100% - 432px)/2)}
-#guia button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px;padding:6px 10px;border-radius:17px;line-height:1.25}
-#guia button:not(:disabled):hover{background:#efece3}
-#guia button:disabled{opacity:.35;cursor:default}
-#guia b{font:500 13px var(--sans)}
-#guia small{font-size:11px;color:var(--soft);white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
-#guia kbd{margin:0 5px 0 0}
-#guia .eu{background:var(--ink,#1f1e1b);color:var(--paper);margin:0 4px}
-#guia .eu:not(:disabled):hover{background:var(--ink,#1f1e1b)}
-#guia .eu small{color:inherit;opacity:.7}
 
 main{display:none}
 main.on{display:block}
@@ -307,12 +296,6 @@ dialog::backdrop{background:#1f1e1ba6}
   /* árvore: abas embaixo, navegação logo acima, zoom por pinça */
   .tabs{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none;justify-content:space-around}
   .tabs a{padding:10px 8px}
-  #guia{left:8px;right:8px;transform:none;bottom:calc(70px + env(safe-area-inset-bottom));max-width:none;transition:bottom .25s}
-  body:has(#panel.on) #guia{left:8px}
-  #guia button{flex:1;min-width:0;min-height:48px;padding:5px 2px}
-  #guia .eu{flex:1.3;margin:0 2px}
-  #guia small{max-width:100%}
-  #guia kbd{display:none}
   .controls{top:64px;right:10px;bottom:auto}
   .topo{left:10px}.modos{padding:8px 11px;font-size:11.5px}
   #numeros{gap:1px;border-radius:14px;padding:8px 12px;font-size:11px}
@@ -321,7 +304,6 @@ dialog::backdrop{background:#1f1e1ba6}
   .controls{padding:2px}.controls button{padding:6px 9px;font-size:11.5px}
   /* a ficha sobe de baixo e deixa a árvore à vista */
   #panel{top:auto;left:0;right:0;bottom:0;width:100%;height:52dvh;border-radius:20px 20px 0 0;transform:translateY(110%);padding:22px 18px 40px}
-  body:has(#panel.on) #guia{bottom:calc(52dvh + 8px);z-index:6}
   body:has(#panel.on) .controls,body:has(#panel.on) .tabs{display:none}
   #panel .av{width:56px;height:56px;font-size:17px}
   #panel h2{font-size:21px}
@@ -444,7 +426,6 @@ dialog::backdrop{background:#1f1e1ba6}
 @media (max-width:700px){
   .ic{display:block}
   .tabs .rot,.search .rot,.controls #eu .rot,.controls #fit .rot{display:none}
-  #guia{display:none}
   .search{width:42px;height:42px;padding:0;display:grid;place-items:center}
   .tabs a{display:flex;justify-content:center;flex:1;padding:11px 0!important}
   .controls{flex-direction:column;top:66px;right:16px}
