@@ -39,6 +39,11 @@ const geracao = (() => { const g = { rafael: 0, paula: 0 }; let fila = ['rafael'
   while (fila.length) { const k = fila.shift(); for (const x of [P[k].p, P[k].m]) if (x && g[x] == null) { g[x] = g[k] + 1; fila.push(x); } } return g; })();
 const parentesco = id => {
   const g = geracao[id], f = P[id].g === 'F';
+  if (g == null) { /* tios e primos */
+    const pai = P[id].p || P[id].m;
+    if (geracao[pai] === 2) return f ? 'tia' : 'tio';
+    if (geracao[P[pai]?.p] === 2) return f ? 'prima' : 'primo';
+  }
   if (!g) return '';
   if (g > 7) return `antepassad${f ? 'a' : 'o'} (${g}ª geração)`;
   return ['', f ? 'mãe' : 'pai', f ? 'avó' : 'avô', f ? 'bisavó' : 'bisavô', f ? 'trisavó' : 'trisavô', f ? 'tetravó' : 'tetravô', f ? 'pentavó' : 'pentavô', f ? 'hexavó' : 'hexavô'][g];
@@ -199,7 +204,7 @@ function atalho(ids, x, y) {
 /* os números da família, ao lado do botão da árvore */
 function numeros() {
   const todos = [...antepassados(FAMILIAS[FAMILIA].de)].map(id => P[id]);
-  const aqui = new Set([...mundo.querySelectorAll('.w:not(.ja)')].map(w => w.dataset.id).filter(id => id !== 'rafael' && id !== 'paula')).size;
+  const aqui = new Set([...mundo.querySelectorAll('.w:not(.ja)')].map(w => w.dataset.id).filter(id => geracao[id] > 0)).size;
   const anos_ = todos.map(p => +ano(p.b)).filter(Boolean);
   const itens = [
     [todos.length, 'antepassados'],
@@ -219,18 +224,35 @@ function desenhar() {
   fios = el('g', {}, mundo);
   vistos = new Set();
   /* ao partir de alguém que ficou fora da essencial, mostra tudo daquele ponto */
-  enxuta = !completa && (!raiz || essenciais('rafael').has(raiz));
+  enxuta = !completa && (!raiz || geracao[raiz] == null || essenciais('rafael').has(raiz));
   $('#completa').textContent = completa ? '← Árvore principal' : 'Árvore completa';
   document.querySelectorAll('#modoArv button').forEach(b => b.setAttribute('aria-pressed', completa === (b.dataset.completa === '1')));
   const base = raiz || 'rafael';
-  const filhos_ = raiz ? [[raiz, 0]] : [['rafael', -CASAL / 2], ['paula', CASAL / 2]];
-  for (const [id, x] of filhos_) cartao(id, x, 0);
-  const primeiroCasal = casalDe(base);
-  let andar = primeiroCasal ? [Object.assign(primeiroCasal, { quer: 0, pes: filhos_.map(([, x]) => ({ x, y: 0 })) })] : [], y = 0;
+  const ramos = !raiz && FAMILIAS[FAMILIA].ramos;
+  let andar = [], y = 0;
+  if (ramos) {
+    /* embaixo, os primos; um andar acima, os pais deles, todos ligados ao mesmo casal de avós */
+    for (const [pai, x, filhos_] of ramos) {
+      cartao(pai, x, -ALT);
+      filhos_.forEach((id, i) => {
+        const fx = x + (i - (filhos_.length - 1) / 2) * CASAL;
+        cartao(id, fx, 0);
+        descer(x, -ALT + rodape[pai], fx, -AV - 9, -AV - 34);
+      });
+      vistos.add(pai);
+    }
+    y = -ALT;
+    andar = [Object.assign(casalDe('carlos'), { quer: 0, irmaos: true, pes: ramos.map(([, x]) => ({ x, y })) })];
+  } else {
+    const filhos_ = raiz ? [[raiz, 0]] : [['rafael', -CASAL / 2], ['paula', CASAL / 2]];
+    for (const [id, x] of filhos_) cartao(id, x, 0);
+    const primeiroCasal = casalDe(base);
+    if (primeiroCasal) andar = [Object.assign(primeiroCasal, { quer: 0, pes: filhos_.map(([, x]) => ({ x, y: 0 })) })];
+  }
   while (andar.length) {
     assentar(andar);
     const ligas = andar.flatMap(u => u.pes.map(p => ({ u, p, de: u.x, ate: p.x })));
-    const niveis = separar(ligas);
+    const niveis = separar(ligas.filter(l => !l.u.irmaos)); /* irmãos dividem a mesma linha */
     y -= ALT + niveis * DEGRAU;
     const acima = [];
     for (const u of andar) {
