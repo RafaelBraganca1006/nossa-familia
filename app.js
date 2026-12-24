@@ -13,9 +13,12 @@ const RAMOS = { rui: '#b09a55', mantonieta: '#7385ad' };
 const ramo = {};
 const marcar = (id, r) => { if (!id || !P[id] || ramo[id]) return; ramo[id] = r; marcar(P[id].p, r); marcar(P[id].m, r); };
 Object.keys(RAMOS).forEach(r => marcar(r, r));
-const traco = id => RAMOS[ramo[id]] || '#9d978a';
+const traco = id => ramo[id] === 'ambos' ? DOS_DOIS : RAMOS[ramo[id]] || '#9d978a';
 const antepassados = (id, set = new Set()) => { if (id && P[id] && !set.has(id)) { set.add(id); antepassados(P[id].p, set); antepassados(P[id].m, set); } return set; };
 const LADO = { pai: antepassados('carlos'), mae: new Set() };
+/* quem é antepassado do vô Rui e também da vó Maria Antonieta ganha uma cor própria */
+const DOS_DOIS = '#5f9474', daVo = antepassados('mantonieta');
+for (const id of antepassados('rui')) if (daVo.has(id)) ramo[id] = 'ambos';
 let lado = 'todos';
 const noLado = id => lado === 'todos' || LADO[lado].has(id) || id === 'rafael' || id === 'paula';
 const aoMudarLado = [];
@@ -219,7 +222,8 @@ function numeros() {
     [D.filter(d => !OCULTOS[d.f]).length, 'documentos'],
   ];
   $('#numeros').innerHTML = itens.map(([n, t]) => `<span><b>${typeof n === 'number' && t !== 'nascimento mais antigo' ? n.toLocaleString('pt-BR') : n}</b>${t}</span>`).join('') +
-    '<span class="legenda"><i>★</i>história para ler</span>';
+    '<span class="legenda"><i>★</i>história para ler</span>' +
+    (todos.length && [...daVo].some(id => ramo[id] === 'ambos') ? `<span class="legenda"><i style="color:${DOS_DOIS}">●</i>dos dois avós</span>` : '');
 }
 
 /* desenha um andar (geração) por vez, de baixo para cima: cada casal fica em cima do filho e só se
