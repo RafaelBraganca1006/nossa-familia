@@ -458,3 +458,8 @@ dialog::backdrop{background:#1f1e1ba6}
 .entrar:hover,.entrar:focus-visible,.entrar:active{border-color:var(--sol);background:#ea80421f}
 .entrar:hover::before,.entrar:focus-visible::before,.entrar:active::before{transform:scale(1.25)}
 @media (max-width:860px){.brand{padding:5px 14px 5px 10px;gap:8px}.brand img{height:27px}}
+
+/* topo: folgas iguais dos dois lados; a serifa assenta 1,5px alta na linha, então o nome desce isso */
+.brand{height:44px;padding:0 16px;gap:9px;line-height:1}
+.brand span{position:relative;top:1.5px}
+@media (max-width:860px){.brand{height:40px;padding:0 14px;gap:8px}}
