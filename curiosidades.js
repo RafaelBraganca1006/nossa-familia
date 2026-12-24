@@ -67,6 +67,6 @@ function montarCuriosidades() {
     ${i.anos ? faixa(i.anos) : ''}${i.mapa ? miniMapa(i.mapa) : ''}${i.fig ? figuras(i.fig) : ''}
     ${linhagem([...(i.corrente ? [i.corrente.topo] : []), ...(i.p || [])])}<small class="certeza">${i.c}</small></article>`;
   const secoes = [...CURIOSIDADES[FAMILIA]];
-  $('#curiosidades').innerHTML = `<h1>Curiosidades</h1><p class="lead">As coincidências, as conexões e as histórias mais doidas da ${FAMILIAS[FAMILIA].nome.replace('Família', 'família')}.</p>` +
+  $('#curiosidades').innerHTML = `<h1>Curiosidades</h1><p class="lead">As coincidências, as conexões e as histórias mais doidas da nossa família.</p>` +
     secoes.map(([t, itens]) => `<section><h2>${t}</h2>${itens.map(item).join('')}</section>`).join('');
 }

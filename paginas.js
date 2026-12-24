@@ -15,7 +15,7 @@ const geracaoNome = g => g >= 99 ? 'Sem ligação direta' : ['Vocês', 'Pais', '
 
 function montarDocs() {
   const pessoas = [...new Set(DOCS.flatMap(x => x.d.q))].filter(noLado).sort((a, b) => P[a].n.localeCompare(P[b].n));
-  $('#documentos').innerHTML = `<h1>Documentos</h1><p class="lead">O acervo da ${FAMILIAS[FAMILIA].nome.replace('Família', 'família')} e o que dá para ler nele.</p>
+  $('#documentos').innerHTML = `<h1>Documentos</h1><p class="lead">O acervo da nossa família e o que dá para ler nele.</p>
     <div class="abas"><button data-aba="acervo">Acervo</button><button data-aba="analise">Análise</button></div>
     <div id="acervo"><div class="barra">
       <label class="procura"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><input type="search" id="dq" placeholder="Buscar por título, texto ou nome" value="${filtro.texto}"></label>
@@ -271,7 +271,7 @@ function montarTempo() {
   const ev = Object.entries(P).filter(([id, p]) => noLado(id) && ano(p.b)).map(([id, p]) => [+ano(p.b), id, p])
     .sort((a, b) => b[0] - a[0]);
   let antes = '';
-  $('#tempo').innerHTML = `<h1>Linha do tempo</h1><p class="lead">Quando cada um nasceu, na ${FAMILIAS[FAMILIA].nome.replace('Família', 'família')}.</p>` +
+  $('#tempo').innerHTML = `<h1>Linha do tempo</h1><p class="lead">Quando cada um nasceu, na nossa família.</p>` +
     ev.map(([y, id, p]) => {
       const e = epoca(y), titulo = e === antes ? '' : `<h2>${antes = e}</h2>`;
       return `${titulo}<button class="ev" data-p="${id}"><span class="y">${y}</span><span><b>${p.n}</b><small>${[quem(id), p.b !== String(y) && p.b, p.bp && `${pais(p.bp)} ${lugar(p.bp)}`].filter(Boolean).join(' · ')}</small></span></button>`;

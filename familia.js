@@ -16,6 +16,6 @@ if (document.body.dataset.entrada === undefined) {
     manter(ANALISE, a => a.lado === FAMILIA || a.lado === 'ambos');
     for (const id of Object.keys(P)) if (!fica.has(id)) delete P[id];
     for (const id of ['rafael', 'paula']) delete P[id][FAMILIA === 'pai' ? 'm' : 'p'];
-    document.title = FAMILIAS[FAMILIA].nome;
+    document.title = 'Nossa Família';
   }
 }

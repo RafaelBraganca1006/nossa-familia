@@ -363,7 +363,6 @@ $('#mais').onclick = () => zoom(1.4);
 $('#menos').onclick = () => zoom(1 / 1.4);
 $('#fit').onclick = enquadrar;
 $('#eu').onclick = () => deslizar(0, 0, .75, .72);
-$('#marca').textContent = FAMILIAS[FAMILIA]?.nome || '';
 $('#raiz').onclick = () => subirPara('rafael');
 /* no celular o cartão de números fica recolhido, para não cobrir a árvore */
 const abrirNumeros = v => { $('.topo').classList.toggle('aberto', v); $('#vernumeros').setAttribute('aria-expanded', v); };
